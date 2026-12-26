@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-navy: #1e254d;
+  --color-navy-2: #202650;
+  --color-ink: #363a60;
+  --color-cyan: #2bb8d8;
+  --color-cyan-2: #31bfe0;
+  --color-mist: #eff0f1;
+  /* Texto secundario sobre azul marino: tinte del propio azul, 8:1 */
+  --color-haze: #c3c9e4;
+  /* Líneas de plano */
+  --color-line: #d5d8e2;
+  --color-line-navy: #414a7e;
+  --color-error: #b3261e;
+
+  --font-display: var(--font-manrope), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+
+  --text-hero: clamp(2.375rem, 1.35rem + 3.9vw, 4.5rem);
+  --text-hero--line-height: 1.04;
+  --text-title: clamp(1.95rem, 1.35rem + 2.3vw, 3.375rem);
+  --text-title--line-height: 1.1;
+  --text-sub: clamp(1.45rem, 1.2rem + 1vw, 2.05rem);
+  --text-sub--line-height: 1.2;
+  --text-lead: clamp(1.075rem, 1rem + 0.35vw, 1.25rem);
+  --text-lead--line-height: 1.6;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+    line-height: 1.65;
+  }
+  h1, h2, h3 {
+    @apply font-display text-balance text-navy;
+    font-weight: 650;
+    letter-spacing: -0.028em;
+  }
+  h3 { letter-spacing: -0.018em; }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--color-cyan); color: var(--color-navy); }
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+  .on-navy :focus-visible { outline-color: var(--color-cyan-2); }
+  summary { cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  button { cursor: pointer; }
+}
+
+@utility wrap {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 5vw, 5rem);
+}
+@utility band {
+  padding-block: clamp(4.5rem, 3rem + 6vw, 9rem);
+}
+@utility on-navy {
+  background: var(--color-navy);
+  color: var(--color-haze);
+  & :is(h1, h2, h3) { color: var(--color-white); }
+}
+
+/* Enlace con subrayado de marca */
+@utility link {
+  text-decoration: underline;
+  text-decoration-color: var(--color-cyan);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+  transition: text-underline-offset 200ms var(--ease-out-expo);
+  &:hover { text-underline-offset: 0.2em; }
+}
+
+/* Acordeón nativo con apertura suave donde el navegador lo permite */
+.faq { interpolate-size: allow-keywords; }
+.faq details::details-content {
+  height: 0;
+  overflow: clip;
+  transition: height 280ms var(--ease-out-expo), content-visibility 280ms allow-discrete;
+}
+.faq details[open]::details-content { height: auto; }
+.faq summary svg { transition: transform 280ms var(--ease-out-expo); }
+.faq details[open] summary svg { transform: rotate(45deg); }
+
+/* Proceso: la línea se completa a medida que se recorre */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .process-line {
+      transform-origin: left;
+      animation: draw linear both;
+      animation-timeline: view();
+      animation-range: entry 60% cover 50%;
+    }
+  }
+}
+@keyframes draw { from { transform: scaleX(0); } }
+
+/* Menú móvil */
+.menu[open] { animation: menu-in 260ms var(--ease-out-expo); }
+.menu::backdrop { background: transparent; }
+@keyframes menu-in { from { opacity: 0; transform: translateY(-0.75rem); } }
+
+/* Escena axonométrica del hero */
+.scene { --u: 0.44; height: calc(780px * var(--u)); }
+@media (min-width: 640px) { .scene { --u: 0.66; } }
+@media (min-width: 1024px) { .scene { --u: 0.76; } }
+@media (min-width: 1280px) { .scene { --u: 0.86; } }
+@media (min-width: 1536px) and (min-height: 940px) { .scene { --u: 1; } }
+.scene-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 560px;
+  height: 660px;
+  margin: -330px 0 0 -280px;
+  transform: scale(var(--u));
+  transform-style: preserve-3d;
+}
+.scene-layer { transition: opacity 320ms var(--ease-out-expo); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
